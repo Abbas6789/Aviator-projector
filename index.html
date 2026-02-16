@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AB LITER V5 - EASYPAISA OFFICIAL</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --bg: #050709; --card: #111418; --green: #00ff88; --ep-green: #28a745; --red: #e11d48; --gold: #ffd700; --blue: #2196f3; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; text-align: center; }
+        .app-container { width: 100%; max-width: 400px; padding: 15px; min-height: 100vh; background: #000; margin: auto; }
+
+        /* Branding */
+        .logo-text { color: var(--red); font-weight: bold; font-style: italic; font-size: 30px; text-shadow: 0 0 15px rgba(225, 29, 72, 0.5); margin-top: 10px; }
+        
+        /* Payment Modal */
+        #payment-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
+        .payment-card { background: #111; padding: 25px; border-radius: 25px; border: 1px solid var(--ep-green); width: 100%; max-width: 320px; }
+        
+        .ep-box { background: #1a1a1a; padding: 20px; border-radius: 15px; border: 2px solid var(--ep-green); margin: 15px 0; }
+        .ep-label { color: var(--ep-green); font-weight: bold; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* Packages */
+        .pkg-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .pkg-item { background: var(--card); border: 1px solid #333; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: white; }
+        .pkg-item b { color: var(--green); }
+        .pkg-item.vip { border-color: var(--gold); background: rgba(255, 215, 0, 0.05); }
+
+        /* Buttons & Inputs */
+        .main-input { width: 100%; padding: 15px; background: #000; border: 1px solid #333; color: white; border-radius: 12px; margin: 15px 0; text-align: center; }
+        .btn-predict { width: 100%; padding: 18px; border-radius: 15px; border: none; font-weight: bold; font-size: 18px; background: linear-gradient(to right, #2ecc71, #27ae60); color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="payment-modal">
+    <div class="payment-card">
+        <div class="ep-label"><i class="fas fa-university"></i> EASYPAISA INFO</div>
+        <div class="ep-box">
+            <p style="margin:0; font-size:12px; color:#aaa;">Account Number</p>
+            <h2 id="num-val" style="margin:5px 0; color:white; letter-spacing:2px;">03461785207</h2>
+            <p style="margin:0; font-size:14px; color:#fff;">Name: <b>Ghulam Hussain</b></p>
+        </div>
+        <button onclick="copyNum()" style="background:var(--ep-green); color:white; border:none; padding:12px; width:100%; border-radius:10px; font-weight:bold; cursor:pointer; margin-bottom:10px;">COPY NUMBER</button>
+        <a id="wa-final" href="#" style="background:#25d366; color:white; text-decoration:none; display:block; padding:12px; border-radius:10px; font-weight:bold;">I HAVE SENT MONEY</a>
+        <p onclick="document.getElementById('payment-modal').style.display='none'" style="color:#555; margin-top:15px; font-size:12px; cursor:pointer;">Cancel</p>
+    </div>
+</div>
+
+<div class="app-container">
+    <div id="login-page">
+        <h1 class="logo-text">AB LITER V5</h1>
+        <p style="color:#666; font-size:10px;">PREMIUM EASYPAISA VERSION</p>
+
+        <div class="pkg-list">
+            <a href="javascript:void(0)" onclick="openPay('Trial 24h - 400 PKR')" class="pkg-item"><span>Trial (24h)</span><b>400 PKR</b></a>
+            <a href="javascript:void(0)" onclick="openPay('Weekly VIP - 800 PKR')" class="pkg-item"><span>Weekly VIP</span><b>800 PKR</b></a>
+            <a href="javascript:void(0)" onclick="openPay('Monthly Pro - 1500 PKR')" class="pkg-item"><span>Monthly Pro</span><b>1500 PKR</b></a>
+            <a href="javascript:void(0)" onclick="openPay('Yearly Access - 3000 PKR')" class="pkg-item"><span>Yearly Access</span><b>3000 PKR</b></a>
+            <a href="javascript:void(0)" onclick="openPay('Lifetime Elite - 5100 PKR')" class="pkg-item vip"><span style="color:var(--gold)">Lifetime Elite</span><b style="color:var(--gold)">5100 PKR</b></a>
+        </div>
+
+        <input type="text" id="vip-key" class="main-input" placeholder="ENTER VIP KEY">
+        <button class="btn-predict" onclick="login()">ACTIVATE SOFTWARE</button>
+        <p style="color:var(--ep-green); font-size:12px; margin-top:15px;"><i class="fab fa-whatsapp"></i> Support: 03461785207</p>
+    </div>
+
+    <div id="predict-page" style="display:none;">
+        <h2 class="logo-text" style="font-size:20px;">AI PREDICTOR ACTIVE</h2>
+        <div style="background:radial-gradient(circle, #222, #000); height:180px; border-radius:20px; margin:20px 0; display:flex; align-items:center; justify-content:center; border:1px solid #333;">
+            <div id="res" style="font-size:50px; font-weight:bold; color:var(--blue);">READY</div>
+        </div>
+        <input type="text" id="gid" class="main-input" placeholder="ENTER GAME ID">
+        <button class="btn-predict" onclick="startScan()">GET SIGNAL</button>
+    </div>
+</div>
+
+<script>
+    function openPay(pkg) {
+        document.getElementById('payment-modal').style.display = 'flex';
+        const msg = encodeURIComponent("Salam Ghulam Hussain, I have paid for " + pkg + ". Please send key.");
+        document.getElementById('wa-final').href = `https://wa.me/923461785207?text=${msg}`;
+    }
+
+    function copyNum() {
+        navigator.clipboard.writeText("03461785207");
+        alert("EasyPaisa Number Copied!");
+    }
+
+    function login() {
+        const key = document.getElementById('vip-key').value;
+        if(key.length > 3) {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('predict-page').style.display = 'block';
+        } else { alert("Invalid VIP Key!"); }
+    }
+
+    function startScan() {
+        const gid = document.getElementById('gid').value;
+        if(!gid) return alert("Enter ID");
+        const res = document.getElementById('res');
+        res.innerText = "SCANNING...";
+        setTimeout(() => {
+            let val = (Math.random() * (3.5 - 1.2) + 1.2).toFixed(2);
+            res.innerText = val + "x";
+            res.style.color = val > 2 ? "var(--green)" : "var(--blue)";
+        }, 2000);
+    }
+</script>
+</body>
+</html>
